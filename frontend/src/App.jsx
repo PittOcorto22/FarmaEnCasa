@@ -755,7 +755,7 @@ function App() {
           <div className="utility-left">
             <span className="utility-pill">Envío Express</span>
             <span>
-              Envío gratis en compras mayores a <strong>${ENVIO_GRATIS_MINIMO} MXN</strong> · Entrega en 45–60 min · Atención 24/7
+              Envío gratis en compras mayores a <strong>${ENVIO_GRATIS_MINIMO} MXN</strong> · Entrega en 15 min · Atención 24/7
             </span>
           </div>
           <div className="utility-right">
@@ -950,8 +950,8 @@ function App() {
                         <span>Disponibles en stock</span>
                       </div>
                       <div className="hero-metric">
-                        <strong>45 – 60 min</strong>
-                        <span>Entrega local rápida</span>
+                        <strong>15 min</strong>
+                        <span>Entrega express</span>
                       </div>
                     </div>
                   </div>
@@ -1012,7 +1012,7 @@ function App() {
                     </svg>
                   </div>
                   <div>
-                    <h4>Entrega rápida 45–60 min</h4>
+                    <h4>Entrega express en 15 min</h4>
                     <p>Despacho inmediato desde nuestra sucursal más cercana.</p>
                   </div>
                 </div>
@@ -1380,7 +1380,7 @@ function App() {
                     <span className="info-card-badge">Horarios y Cobertura</span>
                     <h3>Entregas rápidas todos los días</h3>
                     <p>
-                      Nuestra plataforma recibe pedidos las <strong>24 horas, los 7 días de la semana</strong>. Los envíos express salen en bloques continuos de 7:00 a 23:00 hrs con tiempo estimado de 45 a 60 minutos en zona metropolitana.
+                      Nuestra plataforma recibe pedidos las <strong>24 horas, los 7 días de la semana</strong>. Los envíos express salen de forma continua de 7:00 a 23:00 hrs con tiempo estimado de 15 minutos en zona metropolitana.
                     </p>
                     <p style={{ marginTop: 8 }}>
                       <strong>Beneficio:</strong> Envío gratis en órdenes desde ${ENVIO_GRATIS_MINIMO} MXN.
