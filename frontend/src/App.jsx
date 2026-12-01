@@ -111,14 +111,21 @@ function claseEstado(estado) {
   }
 }
 
+function esRutaAdmin(pathname = window.location.pathname) {
+  const normalizada = (pathname || '/').replace(/\/+$/, '') || '/'
+  return normalizada === '/admin'
+}
+
 function App() {
   // ---- ESTADOS GLOBALES ----
-  const [vista, setVista] = useState('cliente') // 'cliente', 'seguimiento', 'login', 'admin'
+  const [esAdminRuta, setEsAdminRuta] = useState(() => esRutaAdmin())
+  const [vistaPublica, setVistaPublica] = useState('cliente') // 'cliente' | 'seguimiento'
   const [tabAdmin, setTabAdmin] = useState('inventario') // 'inventario' | 'pedidos'
   const [medicamentosRaw, setMedicamentosRaw] = useState([])
   const [estado, setEstado] = useState('Verificando...')
   const [token, setToken] = useState(localStorage.getItem('token') || null)
   const [carritoAbierto, setCarritoAbierto] = useState(false)
+  const vista = esAdminRuta ? (token ? 'admin' : 'login') : vistaPublica
 
   // ---- FILTROS DEL CATÁLOGO PRINCIPAL ----
   const [busqueda, setBusqueda] = useState('')
@@ -178,14 +185,24 @@ function App() {
     [medicamentosRaw]
   )
 
-  const cerrarSesion = useCallback(() => {
+  const volverATienda = useCallback(() => {
+    if (esRutaAdmin(window.location.pathname)) {
+      window.history.pushState({}, '', '/')
+    }
+    setEsAdminRuta(false)
+    setVistaPublica('cliente')
+    setCarritoAbierto(false)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [])
+
+  const cerrarSesion = useCallback((motivo = '') => {
     setToken(null)
     localStorage.removeItem('token')
     setPedidos([])
-    setVista('cliente')
     setTabAdmin('inventario')
     setMensajeAdmin('')
     setMensajePedidos('')
+    setMensajeLogin(typeof motivo === 'string' ? motivo : '')
   }, [])
 
   const cargarMedicamentos = useCallback(() => {
@@ -259,7 +276,7 @@ function App() {
         const data = await res.json().catch(() => ([]))
         if (!res.ok) {
           if (res.status === 401) {
-            cerrarSesion()
+            cerrarSesion('⚠️ Sesión expirada. Vuelve a iniciar sesión.')
             throw new Error('Sesión expirada. Vuelve a iniciar sesión.')
           }
           throw new Error(data.detail || `Error al cargar pedidos (${res.status})`)
@@ -282,6 +299,21 @@ function App() {
 
     cargarMedicamentos()
   }, [cargarMedicamentos])
+
+  // Sincronizar navegación del historial (Atrás / Adelante) entre la tienda y /admin
+  useEffect(() => {
+    const manejarCambioRuta = () => {
+      const enAdmin = esRutaAdmin(window.location.pathname)
+      setEsAdminRuta(enAdmin)
+      if (enAdmin) {
+        setCarritoAbierto(false)
+      } else {
+        setVistaPublica('cliente')
+      }
+    }
+    window.addEventListener('popstate', manejarCambioRuta)
+    return () => window.removeEventListener('popstate', manejarCambioRuta)
+  }, [])
 
   // Cargar pedidos automáticamente cuando el administrador abre el panel
   useEffect(() => {
@@ -315,7 +347,11 @@ function App() {
   // ==========================================
 
   const irACatalogo = (categoria = null) => {
-    setVista('cliente')
+    if (esRutaAdmin(window.location.pathname)) {
+      window.history.pushState({}, '', '/')
+    }
+    setEsAdminRuta(false)
+    setVistaPublica('cliente')
     if (categoria !== null) {
       setCategoriaActiva(categoria)
     }
@@ -540,7 +576,7 @@ function App() {
         setTelefonoBusqueda(telCompra)
         setTelefonoRastreoActivo(telCompra)
         localStorage.setItem('telefono_rastreo', telCompra)
-        setVista('seguimiento')
+        setVistaPublica('seguimiento')
         window.scrollTo({ top: 0, behavior: 'smooth' })
         consultarRastreo(telCompra, pedidoNuevo ? pedidoNuevo.id : data.orden_id)
       })
@@ -549,8 +585,12 @@ function App() {
   }
 
   const abrirVistaSeguimiento = () => {
+    if (esRutaAdmin(window.location.pathname)) {
+      window.history.pushState({}, '', '/')
+    }
+    setEsAdminRuta(false)
     setCarritoAbierto(false)
-    setVista('seguimiento')
+    setVistaPublica('seguimiento')
     window.scrollTo({ top: 0, behavior: 'smooth' })
     const telGuardado = telefonoBusqueda.trim() || telefonoRastreoActivo.trim()
     if (telGuardado.length >= 10) {
@@ -560,7 +600,11 @@ function App() {
 
   const buscarPedidoPorTelefono = (e) => {
     e.preventDefault()
-    setVista('seguimiento')
+    if (esRutaAdmin(window.location.pathname)) {
+      window.history.pushState({}, '', '/')
+    }
+    setEsAdminRuta(false)
+    setVistaPublica('seguimiento')
     window.scrollTo({ top: 0, behavior: 'smooth' })
     consultarRastreo(telefonoBusqueda)
   }
@@ -590,7 +634,6 @@ function App() {
       .then(data => {
         setToken(data.access_token)
         localStorage.setItem('token', data.access_token)
-        setVista('admin')
         setTabAdmin('inventario')
         setUsername('')
         setPassword('')
@@ -629,7 +672,7 @@ function App() {
         const data = await res.json().catch(() => ({}))
         if (!res.ok) {
           if (res.status === 401) {
-            cerrarSesion()
+            cerrarSesion('⚠️ Sesión expirada. Vuelve a iniciar sesión.')
             throw new Error('Sesión expirada. Vuelve a iniciar sesión.')
           }
           throw new Error(data.detail || `Error del servidor (${res.status})`)
@@ -670,7 +713,7 @@ function App() {
         const data = await res.json().catch(() => ({}))
         if (!res.ok) {
           if (res.status === 401) {
-            cerrarSesion()
+            cerrarSesion('⚠️ Sesión expirada. Vuelve a iniciar sesión.')
             throw new Error('Sesión expirada. Vuelve a iniciar sesión.')
           }
           throw new Error(data.detail || `Error al actualizar stock (${res.status})`)
@@ -721,7 +764,7 @@ function App() {
         const data = await res.json().catch(() => ({}))
         if (!res.ok) {
           if (res.status === 401) {
-            cerrarSesion()
+            cerrarSesion('⚠️ Sesión expirada. Vuelve a iniciar sesión.')
             throw new Error('Sesión expirada. Vuelve a iniciar sesión.')
           }
           throw new Error(data.detail || `Error al actualizar estado (${res.status})`)
@@ -764,22 +807,11 @@ function App() {
               {estado}
             </span>
             <span>Tel: 800 327 6224</span>
-            {vista !== 'admin' ? (
+            {vista === 'admin' && (
               <button
                 type="button"
                 className="utility-link-btn"
-                onClick={() => {
-                  setVista(token ? 'admin' : 'login')
-                  window.scrollTo({ top: 0, behavior: 'smooth' })
-                }}
-              >
-                {token ? 'Panel Empleados' : 'Acceso Empleados'}
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="utility-link-btn"
-                onClick={cerrarSesion}
+                onClick={() => cerrarSesion()}
               >
                 Cerrar Sesión
               </button>
@@ -794,10 +826,7 @@ function App() {
           <button
             type="button"
             className="brand-btn"
-            onClick={() => {
-              setVista('cliente')
-              window.scrollTo({ top: 0, behavior: 'smooth' })
-            }}
+            onClick={volverATienda}
           >
             <div className="brand-cross" aria-hidden="true">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -815,62 +844,76 @@ function App() {
             </div>
           </button>
 
-          <form onSubmit={manejarBusquedaSubmit} className="header-search">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2.2">
-              <circle cx="11" cy="11" r="7" />
-              <path d="M20 20l-3.5-3.5" strokeLinecap="round" />
-            </svg>
-            <input
-              type="text"
-              placeholder="Busca medicamentos, vitaminas, dermocosmética o síntomas..."
-              value={busqueda}
-              onChange={(e) => {
-                setBusqueda(e.target.value)
-                if (vista !== 'cliente') setVista('cliente')
-              }}
-            />
-            {busqueda && (
+          {!esAdminRuta ? (
+            <>
+              <form onSubmit={manejarBusquedaSubmit} className="header-search">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2.2">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-3.5-3.5" strokeLinecap="round" />
+                </svg>
+                <input
+                  type="text"
+                  placeholder="Busca medicamentos, vitaminas, dermocosmética o síntomas..."
+                  value={busqueda}
+                  onChange={(e) => {
+                    setBusqueda(e.target.value)
+                    if (vistaPublica !== 'cliente') setVistaPublica('cliente')
+                  }}
+                />
+                {busqueda && (
+                  <button
+                    type="button"
+                    className="header-search-clear"
+                    onClick={() => setBusqueda('')}
+                    aria-label="Limpiar búsqueda"
+                  >
+                    ×
+                  </button>
+                )}
+                <button type="submit" className="header-search-submit">
+                  Buscar
+                </button>
+              </form>
+
+              <div className="header-actions">
+                <button
+                  type="button"
+                  className="btn-outline-header"
+                  onClick={abrirVistaSeguimiento}
+                >
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                    <path d="M12 22s7-5.3 7-12a7 7 0 1 0-14 0c0 6.7 7 12 7 12z" />
+                    <circle cx="12" cy="10" r="2.5" />
+                  </svg>
+                  Rastrear pedido
+                </button>
+
+                <button
+                  type="button"
+                  className="btn-cart-header"
+                  onClick={() => setCarritoAbierto(true)}
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                    <circle cx="9" cy="20" r="1.5" />
+                    <circle cx="18" cy="20" r="1.5" />
+                    <path d="M2 3h3l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.4-1.1L21 7H6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  <span>${totalCarrito.toFixed(2)}</span>
+                  <span className="cart-badge-count">{totalPiezasCarrito}</span>
+                </button>
+              </div>
+            </>
+          ) : (
+            <div className="header-actions">
               <button
                 type="button"
-                className="header-search-clear"
-                onClick={() => setBusqueda('')}
-                aria-label="Limpiar búsqueda"
+                className="btn-outline-header"
+                onClick={volverATienda}
               >
-                ×
+                Volver a la tienda
               </button>
-            )}
-            <button type="submit" className="header-search-submit">
-              Buscar
-            </button>
-          </form>
-
-          <div className="header-actions">
-            <button
-              type="button"
-              className="btn-outline-header"
-              onClick={abrirVistaSeguimiento}
-            >
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                <path d="M12 22s7-5.3 7-12a7 7 0 1 0-14 0c0 6.7 7 12 7 12z" />
-                <circle cx="12" cy="10" r="2.5" />
-              </svg>
-              Rastrear pedido
-            </button>
-
-            <button
-              type="button"
-              className="btn-cart-header"
-              onClick={() => setCarritoAbierto(true)}
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                <circle cx="9" cy="20" r="1.5" />
-                <circle cx="18" cy="20" r="1.5" />
-                <path d="M2 3h3l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.4-1.1L21 7H6" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              <span>${totalCarrito.toFixed(2)}</span>
-              <span className="cart-badge-count">{totalPiezasCarrito}</span>
-            </button>
-          </div>
+            </div>
+          )}
         </div>
 
         {/* 3. BARRA DE DEPARTAMENTOS */}
@@ -1425,7 +1468,7 @@ function App() {
                     <button
                       type="button"
                       className="btn-secondary"
-                      onClick={() => setVista('cliente')}
+                      onClick={() => setVistaPublica('cliente')}
                     >
                       Volver a la tienda
                     </button>
@@ -1592,9 +1635,9 @@ function App() {
                   <button
                     type="button"
                     className="btn-secondary"
-                    onClick={() => setVista('cliente')}
+                    onClick={volverATienda}
                   >
-                    Volver
+                    Volver a la tienda
                   </button>
                 </div>
                 <p style={{ marginTop: 0, color: '#475569', fontSize: '0.9rem' }}>
@@ -1642,14 +1685,14 @@ function App() {
                     <button
                       type="button"
                       className="btn-secondary"
-                      onClick={() => setVista('cliente')}
+                      onClick={volverATienda}
                     >
-                      Ver Tienda Pública
+                      Volver a la tienda
                     </button>
                     <button
                       type="button"
                       className="btn-secondary"
-                      onClick={cerrarSesion}
+                      onClick={() => cerrarSesion()}
                     >
                       Cerrar Sesión
                     </button>
@@ -1971,17 +2014,6 @@ function App() {
               <li>
                 <button type="button" onClick={() => irACatalogo('Primeros Auxilios')}>
                   Primeros Auxilios
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setVista(token ? 'admin' : 'login')
-                    window.scrollTo({ top: 0, behavior: 'smooth' })
-                  }}
-                >
-                  Portal de Empleados
                 </button>
               </li>
             </ul>
