@@ -2,8 +2,9 @@
 
 Aplicación web cliente-servidor para la gestión de inventario, catálogo público de farmacia, pedidos a domicilio con confirmación por correo electrónico (OTP) y seguimiento en tiempo real.
 
-- **Frontend (Vercel):** https://farma-en-casa.vercel.app
-- **Backend API (Render):** `https://farmaencasa-api.onrender.com` *(documentación interactiva en `/docs`)*
+- **Frontend (Vercel):** https://farma-en-casa.vercel.app *(Panel administrativo en `/admin`)*
+- **Backend API (Render):** https://farmaencasa.onrender.com *(documentación interactiva en `/docs`)*
+- **Repositorio (GitHub):** https://github.com/PittOcorto22/FarmaEnCasa
 
 ---
 
@@ -18,7 +19,8 @@ Aplicación web cliente-servidor para la gestión de inventario, catálogo públ
   2. **Confirmación de seguridad por correo (OTP):** envío de un código de 6 dígitos con vigencia de 5 minutos, cifrado con HMAC-SHA256, máximo 5 intentos y protección contra reutilización.
 - **Seguimiento de pedidos en tiempo real:** consulta por número de teléfono con barra de progreso visual (`Pendiente` → `En camino` → `Entregado`), historial de órdenes y actualización automática cada 15 segundos.
 
-### Panel de Administración (Empleados)
+### Panel de Administración (Empleados — ruta `/admin`)
+- **Acceso aislado:** disponible en `https://farma-en-casa.vercel.app/admin` (con soporte de recarga SPA mediante `frontend/vercel.json`).
 - **Autenticación segura con JWT:** inicio de sesión protegido (`/token`) con contraseñas hasheadas con `bcrypt` y sesiones de 60 minutos.
 - **Gestión de inventario:** registro de nuevos productos (con categoría, presentación, descripción y bandera de controlado), botones de reabastecimiento rápido (`+25` / `+50` piezas) y sincronización del catálogo inicial (`/seed`).
 - **Gestión de pedidos recibidos:** visualización completa de datos del cliente, correo verificado, detalle de productos y cambio de estado en tiempo real (`Pendiente`, `En camino`, `Entregado`, `Cancelado`).
@@ -64,6 +66,7 @@ FarmaEnCasa/
 │   │   ├── App.jsx          # Tienda, carrito, checkout OTP, rastreo y panel admin
 │   │   ├── App.css          # Estilos responsivos de la superfarmacia
 │   │   └── index.css        # Base y tipografía global
+│   ├── vercel.json          # Reglas de reescritura SPA para soporte directo de /admin
 │   ├── index.html
 │   ├── package.json
 │   └── .env.example         # Plantilla de variables de entorno del frontend
