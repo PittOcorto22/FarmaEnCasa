@@ -4,8 +4,8 @@ Documentación Técnica: FarmaEnCasa (v1.5.0)
 
 FarmaEnCasa es una aplicación web multiplataforma (Cliente/Servidor) diseñada como superfarmacia en línea con entrega express en 15 minutos, enfocada en la gestión de inventario, catálogo público enriquecido, pedidos a domicilio con confirmación por correo electrónico (código OTP de 6 dígitos) y seguimiento en tiempo real. El sistema cuenta con una tienda pública para clientes y un panel administrativo privado protegido mediante autenticación segura con JWT.
 
-- Frontend (Vercel): https://farma-en-casa.vercel.app
-- Backend API (Render): https://farmaencasa-api.onrender.com (documentación interactiva en /docs)
+- Frontend (Vercel): https://farma-en-casa.vercel.app (Panel administrativo en /admin)
+- Backend API (Render): https://farmaencasa.onrender.com (documentación interactiva en /docs)
 
 2. Arquitectura y Stack Tecnológico
 

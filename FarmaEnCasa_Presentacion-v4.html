@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FarmaEnCasa · Defensa de 30 minutos</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+
+:root {
+    --primary: #059669; /* Emerald 600 */
+    --primary-light: #ecfdf5;
+    --secondary: #2563eb; /* Blue 600 */
+    --accent: #f59e0b; /* Amber 500 */
+    --text-main: #1f2937;
+    --text-muted: #4b5563;
+    --bg-outer: #f3f4f6;
+    --bg-slide: #ffffff;
+    --border: #e5e7eb;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: var(--bg-outer); color: var(--text-main); overflow: hidden; }
+.viewport { display: flex; align-items: center; justify-content: center; height: 100dvh; padding: 25px; }
+#deck { width: 100%; height: 100%; display: flex; justify-content: center; }
+
+.slide { 
+    width: min(100%, 1600px); 
+    height: 100%; 
+    border-radius: 16px; 
+    background: var(--bg-slide); 
+    display: flex; 
+    flex-direction: column; 
+    position: relative; 
+    overflow: hidden; 
+    box-shadow: 0 20px 40px -10px rgba(0,0,0,0.15); 
+}
+.slide[hidden] { display: none !important; }
+
+.slide-top { 
+    flex: 0 0 55px; 
+    background: #f9fafb; 
+    color: var(--text-muted); 
+    display: flex; 
+    align-items: center; 
+    justify-content: space-between; 
+    padding: 0 40px; 
+    font-size: 14px; 
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border); 
+}
+.slide-top .unit { color: var(--primary); }
+.time { color: var(--text-muted); font-weight: 600; }
+
+.slide-content { flex: 1; min-height: 0; padding: 35px clamp(35px, 5vw, 80px) 20px; display: flex; flex-direction: column; gap: 20px; }
+.slide h2 { 
+    font-size: clamp(28px, 3.5vw, 44px); 
+    line-height: 1.2; 
+    margin: 0 0 15px 0; 
+    color: var(--text-main); 
+    font-weight: 800;
+}
+
+.payload { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 25px; overflow: hidden; }
+
+.slide-foot { 
+    flex: 0 0 45px; 
+    padding: 0 40px; 
+    background: #f9fafb; 
+    color: var(--text-muted); 
+    font-size: 14px; 
+    font-weight: 600;
+    display: flex; 
+    align-items: center; 
+    justify-content: space-between; 
+    border-top: 1px solid var(--border);
+}
+
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 25px; }
+.card { 
+    background: #ffffff; 
+    border: 1px solid var(--border); 
+    border-radius: 16px; 
+    padding: 30px; 
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); 
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(0,0,0,0.1); }
+.card h3 { margin: 0 0 12px; color: var(--secondary); font-size: clamp(18px, 1.8vw, 26px); font-weight: 800; }
+.card p { font-size: clamp(15px, 1.5vw, 20px); line-height: 1.6; margin: 0; color: var(--text-muted); }
+
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; min-height: 0; }
+.split > div { min-width: 0; }
+
+.panel { background: var(--primary-light); padding: 25px; border-radius: 16px; font-size: clamp(15px, 1.5vw, 20px); border: 1px solid #a7f3d0; }
+.panel p { line-height: 1.6; margin: 0; color: #064e3b; }
+.panel h3 { color: var(--primary); margin: 0 0 12px; font-weight: 800; }
+
+code { background: rgba(0,0,0,0.05); padding: 3px 8px; border-radius: 6px; font-family: monospace; color: var(--secondary); font-weight: 600; }
+
+.table-wrap { overflow: hidden; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+table { border-collapse: collapse; width: 100%; font-size: clamp(14px, 1.4vw, 19px); line-height: 1.5; background: white; }
+th { background: #f3f4f6; color: var(--text-main); text-align: left; padding: 18px 24px; font-weight: 800; border-bottom: 2px solid var(--border); }
+td { padding: 18px 24px; border-bottom: 1px solid var(--border); color: var(--text-muted); }
+tr:last-child td { border-bottom: none; }
+tr:nth-child(even) td { background: #fafafa; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 25px; }
+.chips span { border-radius: 30px; background: white; color: var(--primary); padding: 10px 20px; font-weight: 800; font-size: clamp(13px, 1.2vw, 17px); box-shadow: 0 2px 5px rgba(0,0,0,0.08); }
+
+.statement { background: var(--primary); color: white; padding: 40px; font-size: clamp(24px, 2.8vw, 42px); line-height: 1.4; border-radius: 20px; font-weight: 600; box-shadow: 0 15px 30px -5px rgba(5, 150, 105, 0.3); }
+.statement strong { color: #a7f3d0; font-weight: 800; }
+
+.trace { font-size: clamp(16px, 1.8vw, 24px); font-weight: 800; display: flex; align-items: center; justify-content: center; text-align: center; gap: 15px; background: #eff6ff; padding: 25px; border-radius: 16px; color: var(--secondary); border: 1px solid #bfdbfe; }
+.trace span { color: var(--primary); }
+
+.hero-title { display: grid; grid-template-columns: 1.4fr 0.6fr; gap: 40px; align-items: center; background: linear-gradient(135deg, #064e3b, var(--primary)); color: white; border-radius: 24px; padding: clamp(40px, 6vw, 80px); height: 100%; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+.hero-title h1 { font-size: clamp(42px, 6vw, 85px); line-height: 1.1; margin: 25px 0; color: white; letter-spacing: -0.04em; font-weight: 800; }
+.hero-title .big { font-size: clamp(18px, 1.8vw, 28px); line-height: 1.5; color: #a7f3d0; margin-bottom: 35px; font-weight: 600; }
+.hero-title .eyebrow { color: #6ee7b7; letter-spacing: 0.15em; font-size: 15px; font-weight: 800; text-transform: uppercase; }
+
+.hero-mark { font-size: clamp(50px, 6vw, 90px); font-weight: 800; line-height: 1.1; letter-spacing: -0.05em; border: 12px solid rgba(255,255,255,0.25); border-radius: 50%; width: clamp(220px, 22vw, 380px); height: clamp(220px, 22vw, 380px); display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); margin: 0 auto; box-shadow: 0 15px 35px rgba(0,0,0,0.2); }
+.hero-mark span { font-size: clamp(16px, 1.5vw, 24px); display: block; letter-spacing: 0.2em; margin-top: 15px; font-weight: 800; color: #a7f3d0; text-transform: uppercase; }
+
+.cover .slide-content h2, .close .slide-content h2 { display: none; }
+.cover .slide-content, .close .slide-content { padding: 25px; }
+
+.closing { height: 100%; padding: clamp(40px, 5vw, 90px); border-radius: 24px; background: linear-gradient(135deg, #1e3a8a, var(--secondary)); color: white; display: flex; flex-direction: column; justify-content: center; text-align: center; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+.closing h1 { font-size: clamp(45px, 6.5vw, 95px); line-height: 1.1; margin: 0 0 35px; font-weight: 800; letter-spacing: -0.04em; }
+.closing p { font-size: clamp(22px, 2.5vw, 36px); color: #bfdbfe; line-height: 1.5; max-width: 80%; margin: 0 auto; font-weight: 600; }
+.closing .chips { justify-content: center; margin-top: 50px; }
+
+.speaker-notes { display: none !important; }
+</style>
+</head>
+<body>
+<div class="viewport">
+<main id="deck">
+
+<section class="slide cover" data-index="1" aria-label="Diapositiva 1: FarmaEnCasa · Defensa de 30 minutos">
+<div class="slide-top"><span class="unit">PROYECTO FINAL · DEFENSA TÉCNICA</span><span class="time">0:00 · acumulado 0:00</span></div>
+<div class="slide-content"><h2>FarmaEnCasa · Superfarmacia en línea</h2>
+<div class="payload">
+    <div class="hero-title">
+        <div>
+            <div class="eyebrow">ARQUITECTURA DISTRIBUIDA EN PRODUCCIÓN</div>
+            <h1>Del problema local al software en la nube</h1>
+            <p class="big">Inventario atómico · OTP Seguro · Despliegue en Render y Vercel · Monolito Modular</p>
+            <div class="chips">
+                <span>Versión 1.5.0</span>
+                <span>PostgreSQL</span>
+                <span>FastAPI + React</span>
+                <span>Brevo API</span>
+            </div>
+        </div>
+        <div class="hero-mark">Farma<br>EnCasa<span>2026</span></div>
+    </div>
+</div>
+</div>
+<div class="slide-foot"><span>FarmaEnCasa v1.5.0 · Producción en Nube</span><span>01 / 16</span></div>
+</section>
+
+<section class="slide " data-index="2" aria-label="Diapositiva 2: Ruta de la defensa" hidden>
+<div class="slide-top"><span class="unit">AGENDA DE 30 MINUTOS</span><span class="time">1:00 · acumulado 1:00</span></div>
+<div class="slide-content"><h2>Ruta de la defensa</h2>
+<div class="payload">
+    <div class="cards">
+        <article class="card"><h3>01 · Problema y alcance</h3><p>Gestión de inventario en tiempo real y ventas confiables para evitar fraude y cancelaciones.</p></article>
+        <article class="card"><h3>02 · Arquitectura y Backend</h3><p>Separación Cliente/Servidor, API REST con FastAPI, base de datos persistente en Render.</p></article>
+        <article class="card"><h3>03 · Seguridad (OTP) y Reglas</h3><p>Checkout seguro en 2 pasos, JSON Web Tokens (JWT), control de acceso y rate limiting.</p></article>
+        <article class="card"><h3>04 · Operación en la nube</h3><p>Gestión de transiciones de estado, solución de conectores y demostración funcional viva.</p></article>
+    </div>
+</div>
+</div>
+<div class="slide-foot"><span>FarmaEnCasa v1.5.0 · Producción en Nube</span><span>02 / 16</span></div>
+</section>
+
+<section class="slide " data-index="3" aria-label="Diapositiva 3: Problema de origen" hidden>
+<div class="slide-top"><span class="unit">ANÁLISIS DE NEGOCIO</span><span class="time">1:00 · acumulado 2:00</span></div>
+<div class="slide-content"><h2>Problema de origen</h2>
+<div class="payload">
+    <div class="split">
+        <div>
+            <div class="statement">La venta informal por canales sin conexión genera <strong>descontrol de stock</strong>, fraude y falta de seguimiento del pedido.</div>
+        </div>
+        <div>
+            <div class="cards">
+                <article class="card"><h3>Síntoma</h3><p>El cliente pide y paga un producto que en la realidad ya está agotado.</p></article>
+                <article class="card"><h3>Efecto</h3><p>Retrasos logísticos, cancelaciones manuales, reembolsos y pérdida de confianza.</p></article>
+                <article class="card"><h3>El Reto Técnico</h3><p>¿Cómo asegurar disponibilidad exacta en bases de datos relacionales y validar identidad al comprar?</p></article>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+<div class="slide-foot"><span>FarmaEnCasa v1.5.0 · Producción en Nube</span><span>03 / 16</span></div>
+</section>
+
+<section class="slide " data-index="4" aria-label="Diapositiva 4: Objetivos y límites" hidden>
+<div class="slide-top"><span class="unit">ALCANCE Y LIMITACIONES DEL MVP</span><span class="time">1:00 · acumulado 3:00</span></div>
+<div class="slide-content"><h2>Objetivos y límites</h2>
+<div class="payload">
+    <div class="cards">
+        <article class="card"><h3>Objetivo general</h3><p>Crear un e-commerce farmacéutico con catálogo dinámico, descuento atómico de existencias y OTP por correo.</p></article>
+        <article class="card"><h3>Dentro del alcance</h3><p>Panel admin privado, seguimiento de orden sin inicio de sesión, carrito de compras y despliegue Vercel/Render.</p></article>
+        <article class="card"><h3>Excluido en v1.5.0</h3><p>Pagos reales procesados por pasarelas (Stripe/PayPal) y validación de receta médica original por COFEPRIS.</p></article>
+        <article class="card"><h3>Criterio de éxito</h3><p>Las compras se bloquean automáticamente si la cantidad solicitada excede el stock disponible en la nube.</p></article>
+    </div>
+</div>
+</div>
+<div class="slide-foot"><span>FarmaEnCasa v1.5.0 · Producción en Nube</span><span>04 / 16</span></div>
+</section>
+
+<section class="slide " data-index="5" aria-label="Diapositiva 5: Requisitos Funcionales" hidden>
+<div class="slide-top"><span class="unit">REQUISITOS DEL SOFTWARE (SRS)</span><span class="time">1:00 · acumulado 4:00</span></div>
+<div class="slide-content"><h2>SRS: Requisitos verificables</h2>
+<div class="payload">
+    <div class="cards">
+        <article class="card"><h3>RF-01: Verificación de Identidad</h3><p>El cliente debe validar su identidad con un código OTP de 6 dígitos antes de finalizar la compra.</p></article>
+        <article class="card"><h3>RF-02: Integridad de Inventario</h3><p>El sistema debe rechazar la compra (HTTP 422/409) si la cantidad excede el stock disponible al momento de confirmar.</p></article>
+        <article class="card"><h3>RF-03: Seguimiento Público</h3><p>El cliente debe poder consultar el estado de sus pedidos activos utilizando únicamente su número de teléfono.</p></article>
+        <article class="card"><h3>RNF-01: Rendimiento (Cold Start)</h3><p>La API REST en Render debe inicializarse desde estado inactivo (cold start) y responder la primera petición sin timeout severo.</p></article>
+    </div>
+</div>
+</div>
+<div class="slide-foot"><span>FarmaEnCasa v1.5.0 · Producción en Nube</span><span>05 / 16</span></div>
+</section>
+
+<section class="slide " data-index="6" aria-label="Diapositiva 6: Trazabilidad" hidden>
+<div class="slide-top"><span class="unit">MATRIZ DE TRAZABILIDAD (RTM)</span><span class="time">1:30 · acumulado 5:00</span></div>
+<div class="slide-content"><h2>RTM: Del requisito a la nube</h2>
+<div class="payload">
+    <div class="trace">Necesidad <span>→</span> RF-02 <span>→</span> Consulta Stock vs Carrito <span>→</span> Error/Descuento <span>→</span> HTTP 422 / 201</div>
+    <div class="cards">
+        <article class="card"><h3>Origen</h3><p>Evitar cobros por productos agotados.</p></article>
+        <article class="card"><h3>Implementación</h3><p>Endpoint <code>POST /pedidos</code> consulta el modelo <code>Medicamento</code> (PostgreSQL) y descuenta atómicamente antes del commit.</p></article>
+        <article class="card"><h3>Evidencia</h3><p>Pruebas de checkout con stock límite: el sistema bloquea la venta del "Tukol-D" si el carrito excede el disponible.</p></article>
+        <article class="card"><h3>Conclusión</h3><p>Consistencia de inventario garantizada en producción.</p></article>
+    </div>
+</div>
+</div>
+<div class="slide-foot"><span>FarmaEnCasa v1.5.0 · Producción en Nube</span><span>06 / 16</span></div>
+</section>
+
+<section class="slide " data-index="7" aria-label="Diapositiva 7: Decisiones de Arquitectura" hidden>
+<div class="slide-top"><span class="unit">ARQUITECTURA DE SOFTWARE (ADR)</span><span class="time">1:00 · acumulado 6:30</span></div>
+<div class="slide-content"><h2>Decisión de Arquitectura: Monolito Modular vs Microservicios</h2>
+<div class="payload">
+    <div class="split">
+        <div>
+            <div class="panel">
+                <h3>Decisión ADR-001</h3>
+                <p><strong>Elegido:</strong> Arquitectura Cliente/Servidor (Monolito Modular API REST + SPA).</p>
+                <p><strong>Por qué:</strong> Despliegue independiente de React (Vercel) y FastAPI (Render). Mantenibilidad alta para un MVP sin la complejidad operativa de microservicios distribuidos.</p>
+                <p><strong>Alternativa descartada:</strong> Microservicios (Docker Swarm/K8s) por sobreingeniería para la escala actual.</p>
+            </div>
+        </div>
+        <div>
+            <div class="panel" style="background: #eff6ff; border-color: #bfdbfe;">
+                <h3 style="color: var(--secondary)">Decisión ADR-002</h3>
+                <p><strong>Elegido:</strong> PostgreSQL como base de datos de producción.</p>
+                <p><strong>Por qué:</strong> Integridad referencial fuerte y soporte transaccional crítico para la tabla de inventarios y validación OTP.</p>
+                <p><strong>Alternativa descartada:</strong> Bases de datos NoSQL (MongoDB) debido a la naturaleza relacional (Catálogo-Pedidos-Usuarios).</p>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+<div class="slide-foot"><span>FarmaEnCasa v1.5.0 · Producción en Nube</span><span>07 / 16</span></div>
+</section>
+
+<section class="slide " data-index="8" aria-label="Diapositiva 8: Arquitectura del sistema" hidden>
+<div class="slide-top"><span class="unit">ARQUITECTURA CLIENTE / SERVIDOR EN PRODUCCIÓN</span><span class="time">2:00 · acumulado 7:30</span></div>
+<div class="slide-content"><h2>Arquitectura y Despliegue</h2>
+<div class="payload">
+    <div class="split">
+        <div>
+            <div class="panel">
+                <h3>Frontend SPA (Vercel)</h3>
+                <p>React v19 + Vite. Peticiones asíncronas con <code>fetch</code>, variables <code>VITE_API_URL</code>, panel aislado en <code>/admin</code> y manejo de tokens en localStorage. URL: <code>farma-en-casa.vercel.app</code></p>
+            </div>
+            <div class="panel" style="margin-top: 20px;">
+                <h3>Backend REST API (Render)</h3>
+                <p>FastAPI + Uvicorn (Python 3.11). Seguridad JWT (HS256) y validación estricta de payloads con Pydantic. URL: <code>farmaencasa.onrender.com</code></p>
+            </div>
+        </div>
+        <div>
+            <div class="panel">
+                <h3>Capa de Persistencia (PostgreSQL)</h3>
+                <p>Conexión segura vía <code>DATABASE_URL</code> utilizando el driver asíncrono/síncrono <code>psycopg[binary]</code>. Integración con el ORM SQLAlchemy para migraciones y consultas. Respaldo local SQLite (<code>farma.db</code>) en entorno de desarrollo.</p>
+                <div class="chips" style="margin-top: 25px;">
+                    <span>CORS Estricto</span>
+                    <span>RESTful</span>
+                    <span>pool_recycle=300</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+<div class="slide-foot"><span>FarmaEnCasa v1.5.0 · Producción en Nube</span><span>08 / 16</span></div>
+</section>
+
+<section class="slide " data-index="9" aria-label="Diapositiva 9: Modelo relacional" hidden>
+<div class="slide-top"><span class="unit">ESTRUCTURA DE DATOS (ER)</span><span class="time">2:00 · acumulado 9:30</span></div>
+<div class="slide-content"><h2>Modelo Relacional Centralizado</h2>
+<div class="payload">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>Tabla / Entidad</th><th>Campos Principales</th><th>Función Crítica</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><strong>usuarios</strong></td><td>id, username, hashed_password</td><td>Control de acceso exclusivo al panel administrativo (RBAC).</td></tr>
+                <tr><td><strong>medicamentos</strong></td><td>id, nombre, stock, precio, categoria, imagen_url</td><td>El corazón del e-commerce. El stock se valida y descuenta atómicamente.</td></tr>
+                <tr><td><strong>codigos_verificacion</strong></td><td>id, correo, telefono, codigo_hash, intentos, expiracion</td><td>Seguridad OTP, asegurado con cifrado HMAC-SHA256, expira en 5 min.</td></tr>
+                <tr><td><strong>pedidos</strong></td><td>id, cliente_nombre, telefono, detalle_productos (JSON), total, estado</td><td>Trazabilidad. <i>detalle_productos</i> sella los precios al momento de compra.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</div>
+<div class="slide-foot"><span>FarmaEnCasa v1.5.0 · Producción en Nube</span><span>09 / 16</span></div>
+</section>
+
+<section class="slide " data-index="10" aria-label="Diapositiva 10: Contratos HTTP y API" hidden>
+<div class="slide-top"><span class="unit">INTERFAZ CONTRACTUAL (ENDPOINTS)</span><span class="time">1:30 · acumulado 11:30</span></div>
+<div class="slide-content"><h2>API REST y Controles</h2>
+<div class="payload">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>Endpoint</th><th>Actor</th><th>Resultado observado / contrato</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><code>POST /token</code></td><td>Público con credenciales</td><td>Retorna Token JWT o HTTP 401</td></tr>
+                <tr><td><code>POST /pedidos/enviar-codigo</code></td><td>Público (Cliente)</td><td>Envío Brevo API / HTTP 429 (Rate Limit)</td></tr>
+                <tr><td><code>POST /pedidos</code></td><td>Público (Cliente c/ OTP)</td><td>HTTP 201 Creado / HTTP 409 (Sin Stock)</td></tr>
+                <tr><td><code>GET /pedidos/rastreo/{tel}</code></td><td>Público (Cliente)</td><td>Historial de ordenes por cliente</td></tr>
+                <tr><td><code>PATCH /pedidos/{id}</code></td><td>Admin Autenticado (JWT)</td><td>HTTP 200 OK / HTTP 403 Forbidden</td></tr>
+                <tr><td><code>GET /docs</code></td><td>Desarrollador</td><td>OpenAPI UI interactiva (Swagger)</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</div>
+<div class="slide-foot"><span>FarmaEnCasa v1.5.0 · Producción en Nube</span><span>10 / 16</span></div>
+</section>
+
+<section class="slide " data-index="11" aria-label="Diapositiva 11: Flujo y Máquina de Estados" hidden>
+<div class="slide-top"><span class="unit">WORKFLOW DEL PEDIDO</span><span class="time">2:00 · acumulado 13:00</span></div>
+<div class="slide-content"><h2>Flujo de Pedido y Transiciones</h2>
+<div class="payload">
+    <div class="trace">Generar OTP <span>→</span> Enviar a Brevo API <span>→</span> Cliente valida <span>→</span> Commit Stock <span>→</span> Orden "Pendiente"</div>
+    <div class="split" style="margin-top: 30px;">
+        <div>
+            <div class="card">
+                <h3>Transición de Estados (Admin)</h3>
+                <p><code>PENDIENTE</code> → <code>EN CAMINO</code> → <code>ENTREGADO</code>. Únicamente el usuario con Token JWT activo puede realizar el cambio de estado de la orden.</p>
+            </div>
+        </div>
+        <div>
+            <div class="card">
+                <h3>Protección anti-spam en API</h3>
+                <p>El middleware <code>slowapi</code> limita los intentos de generación de OTP a 5 peticiones por minuto por IP, mitigando ataques de fuerza bruta.</p>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+<div class="slide-foot"><span>FarmaEnCasa v1.5.0 · Producción en Nube</span><span>11 / 16</span></div>
+</section>
+
+<section class="slide " data-index="12" aria-label="Diapositiva 12: Integridad Atómica" hidden>
+<div class="slide-top"><span class="unit">INTEGRIDAD Y CONCURRENCIA</span><span class="time">1:30 · acumulado 15:00</span></div>
+<div class="slide-content"><h2>Integridad de Datos (PostgreSQL)</h2>
+<div class="payload">
+    <div class="split">
+        <div>
+            <div class="statement" style="font-size: clamp(20px, 2.2vw, 30px); padding: 30px;">
+                La verificación de stock y el registro de la compra ocurren en la <strong>misma transacción SQL</strong>, previniendo inconsistencias.
+            </div>
+        </div>
+        <div>
+            <div class="panel">
+                <h3>Condición de Carrera</h3>
+                <p>Si dos clientes intentan comprar la última unidad de "Tukol-D" al mismo milisegundo, la BD bloqueará la fila para el primero.</p>
+                <p style="margin-top: 10px;">El segundo cliente recibirá un rechazo controlado HTTP 409 (Conflicto), asegurando que el stock nunca llegue a valores negativos (Integridad ACID).</p>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+<div class="slide-foot"><span>FarmaEnCasa v1.5.0 · Producción en Nube</span><span>12 / 16</span></div>
+</section>
+
+<section class="slide " data-index="13" aria-label="Diapositiva 13: Reflexión técnica" hidden>
+<div class="slide-top"><span class="unit">APRENDIZAJES Y DESPLIEGUE</span><span class="time">1:30 · acumulado 16:30</span></div>
+<div class="slide-content"><h2>Reflexión técnica y soluciones</h2>
+<div class="payload">
+    <div class="cards">
+        <article class="card"><h3>D-01: Migración de Dependencias</h3><p>La migración del entorno local a la nube en Render requirió cambiar el motor de conexión de <code>psycopg2</code> a <code>psycopg[binary]</code> (v3) para compatibilidad con el entorno Linux.</p></article>
+        <article class="card"><h3>D-02: Validación con Pydantic</h3><p>Se ajustaron los contratos HTTP en la API para rechazar datos inválidos desde el inicio (ej. validar que el campo teléfono conste de 10 dígitos numéricos exactos, no solo longitud).</p></article>
+        <article class="card"><h3>D-03: Gestión de Producción</h3><p>El despliegue enseñó a gestionar secretos (.env), reglas CORS dinámicas y los tiempos de inactividad de las instancias serverless gratuitas (Cold Start).</p></article>
+    </div>
+</div>
+</div>
+<div class="slide-foot"><span>FarmaEnCasa v1.5.0 · Producción en Nube</span><span>13 / 16</span></div>
+</section>
+
+<section class="slide " data-index="14" aria-label="Diapositiva 14: Preparación de la Demostración" hidden>
+<div class="slide-top"><span class="unit">MITIGANDO EL COLD START EN RENDER</span><span class="time">1:00 · acumulado 18:00</span></div>
+<div class="slide-content"><h2>Consideraciones Operativas</h2>
+<div class="payload">
+    <div class="split">
+        <div>
+            <div class="card">
+                <h3>El "Cold Start" (Arranque en Frío)</h3>
+                <p>Las instancias gratuitas de Render suspenden el servidor Python (Uvicorn) tras 15 minutos sin tráfico. La base de datos PostgreSQL permanece siempre activa.</p>
+            </div>
+        </div>
+        <div>
+            <div class="card" style="border-left-color: #ef4444;">
+                <h3 style="color: #ef4444;">Efecto y Mitigación</h3>
+                <p>La primera petición tras inactividad tarda ~50s. Solución operativa: Se realizó un "Warm-up" (pre-carga) recargando el sitio minutos antes de esta defensa.</p>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+<div class="slide-foot"><span>FarmaEnCasa v1.5.0 · Producción en Nube</span><span>14 / 16</span></div>
+</section>
+
+<section class="slide " data-index="15" aria-label="Diapositiva 15: Demostración Operativa" hidden>
+<div class="slide-top"><span class="unit">PRUEBA EN VIVO</span><span class="time">4:00 · acumulado 19:30</span></div>
+<div class="slide-content"><h2>Demostración Operativa</h2>
+<div class="payload">
+    <div class="hero-title" style="background: linear-gradient(135deg, #1d4ed8, #059669);">
+        <div>
+            <h1>Recorrido End-to-End</h1>
+            <p class="big">1. Agregar Tukol-D (validando reglas de stock).</p>
+            <p class="big">2. Generar y validar código OTP de 6 dígitos.</p>
+            <p class="big">3. Admin procesa la orden a "En Camino".</p>
+            <p class="big">4. Tracking en vivo vía teléfono del cliente.</p>
+        </div>
+        <div class="hero-mark" style="border-color: rgba(255,255,255,0.4);">Demo<br><span>Live</span></div>
+    </div>
+</div>
+</div>
+<div class="slide-foot"><span>FarmaEnCasa v1.5.0 · Producción en Nube</span><span>15 / 16</span></div>
+</section>
+
+<section class="slide closing" data-index="16" aria-label="Diapositiva 16: Cierre" hidden>
+<div class="slide-content">
+    <h1>FarmaEnCasa está en línea.</h1>
+    <p>La integración total de un ecosistema Cliente-Servidor,<br>con persistencia relacional y seguridad garantizada.</p>
+    <div class="chips" style="margin-top: 40px;">
+        <span style="background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.3);">React v19</span>
+        <span style="background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.3);">FastAPI</span>
+        <span style="background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.3);">PostgreSQL</span>
+    </div>
+</div>
+<div class="slide-foot" style="background: transparent; color: #93c5fd; padding: 0; border: none; justify-content: center; margin-top: 30px;"><span>FarmaEnCasa v1.5.0 — Universidad del Pedregal · Ingeniería de Software</span></div>
+</section>
+
+<script>
+  let currentSlide = 0;
+  const slides = document.querySelectorAll('.slide');
+  
+  function showSlide(index) {
+    if(index < 0 || index >= slides.length) return;
+    slides.forEach((s, i) => {
+      if(i === index) {
+        s.removeAttribute('hidden');
+      } else {
+        s.setAttribute('hidden', '');
+      }
+    });
+    currentSlide = index;
+  }
+  
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+      showSlide(currentSlide + 1);
+    } else if(e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      showSlide(currentSlide - 1);
+    }
+  });
+  
+  showSlide(0);
+</script>
+</main>
+</div>
+</body>
+</html>

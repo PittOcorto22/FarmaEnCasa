@@ -1,0 +1,21 @@
+FarmaEnCasa (v1.5.0) — Enlaces Oficiales del Proyecto Final
+===========================================================
+
+1. Tienda Pública (Frontend en Vercel):
+   https://farma-en-casa.vercel.app
+
+2. Panel de Administración (Acceso privado JWT):
+   https://farma-en-casa.vercel.app/admin
+   (Credenciales iniciales de prueba: admin / admin123)
+
+3. Backend API REST (Render):
+   https://farmaencasa.onrender.com
+
+4. Documentación Interactiva de la API (Swagger / OpenAPI):
+   https://farmaencasa.onrender.com/docs
+
+5. Verificación de Estado del Servidor (Healthcheck):
+   https://farmaencasa.onrender.com/health
+
+6. Repositorio de Código Fuente (GitHub):
+   https://github.com/PittOcorto22/FarmaEnCasa
